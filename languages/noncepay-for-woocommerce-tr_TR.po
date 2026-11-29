@@ -125,11 +125,11 @@ msgstr "NoncePay (kripto)"
 msgid ""
 "Accept USDT, USDC, BTC, ETH, SOL and more. Each payment is forwarded straight"
 " to your own wallet: no account, no API key, no custody. NoncePay deducts its"
-" 1.25% fee from what reaches your wallet."
+" 1% fee from what reaches your wallet."
 msgstr ""
 "USDT, USDC, BTC, ETH, SOL ve daha fazlasını kabul edin. Her ödeme doğrudan "
 "kendi cüzdanınıza aktarılır: hesap yok, API anahtarı yok, emanet yok. "
-"NoncePay, cüzdanınıza ulaşan tutardan %1,25 komisyonunu düşer."
+"NoncePay, cüzdanınıza ulaşan tutardan %1 komisyonunu düşer."
 
 #: includes/class-noncepay-gateway.php:43
 msgid "Enable/Disable"

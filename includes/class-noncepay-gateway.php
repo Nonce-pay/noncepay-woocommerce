@@ -21,7 +21,7 @@ class NoncePay_Gateway extends WC_Payment_Gateway {
 		$this->id                 = 'noncepay';
 		$this->has_fields         = true;
 		$this->method_title       = __( 'NoncePay (crypto)', 'noncepay-for-woocommerce' );
-		$this->method_description = __( 'Accept USDT, USDC, BTC, ETH, SOL and more. Each payment is forwarded straight to your own wallet: no account, no API key, no custody. NoncePay deducts its 1.25% fee from what reaches your wallet.', 'noncepay-for-woocommerce' );
+		$this->method_description = __( 'Accept USDT, USDC, BTC, ETH, SOL and more. Each payment is forwarded straight to your own wallet: no account, no API key, no custody. NoncePay deducts its 1% fee from what reaches your wallet.', 'noncepay-for-woocommerce' );
 		$this->supports           = array( 'products' );
 
 		$this->init_form_fields();

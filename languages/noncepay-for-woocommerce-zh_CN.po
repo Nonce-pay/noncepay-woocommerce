@@ -121,10 +121,10 @@ msgstr "NoncePay（加密货币）"
 msgid ""
 "Accept USDT, USDC, BTC, ETH, SOL and more. Each payment is forwarded straight"
 " to your own wallet: no account, no API key, no custody. NoncePay deducts its"
-" 1.25% fee from what reaches your wallet."
+" 1% fee from what reaches your wallet."
 msgstr ""
 "接受 USDT、USDC、BTC、ETH、SOL 等。每笔付款都直接转发到您自己的钱包：无需账户，无需 API 密钥，无托管。NoncePay "
-"从到达您钱包的金额中扣除 1.25% 的手续费。"
+"从到达您钱包的金额中扣除 1% 的手续费。"
 
 #: includes/class-noncepay-gateway.php:43
 msgid "Enable/Disable"

@@ -129,11 +129,11 @@ msgstr "NoncePay (crypto)"
 msgid ""
 "Accept USDT, USDC, BTC, ETH, SOL and more. Each payment is forwarded "
 "straight to your own wallet: no account, no API key, no custody. NoncePay "
-"deducts its 1.25% fee from what reaches your wallet."
+"deducts its 1% fee from what reaches your wallet."
 msgstr ""
 "Acceptez USDT, USDC, BTC, ETH, SOL et plus. Chaque paiement est transféré "
 "directement sur votre propre portefeuille : sans compte, sans clé API, sans "
-"conservation des fonds. Les frais NoncePay (1,25 %) sont déduits du montant "
+"conservation des fonds. Les frais NoncePay (1 %) sont déduits du montant "
 "qui arrive sur votre portefeuille."
 
 #: includes/class-noncepay-gateway.php:43

@@ -123,10 +123,10 @@ msgstr "NoncePay (暗号資産)"
 msgid ""
 "Accept USDT, USDC, BTC, ETH, SOL and more. Each payment is forwarded straight"
 " to your own wallet: no account, no API key, no custody. NoncePay deducts its"
-" 1.25% fee from what reaches your wallet."
+" 1% fee from what reaches your wallet."
 msgstr ""
 "USDT、USDC、BTC、ETH、SOL などを受け付けます。各支払いはご自身のウォレットへ直接転送されます。アカウント、API "
-"キー、資産の預託はいずれも不要です。NoncePay はウォレットに届く金額から 1.25% の手数料を差し引きます。"
+"キー、資産の預託はいずれも不要です。NoncePay はウォレットに届く金額から 1% の手数料を差し引きます。"
 
 #: includes/class-noncepay-gateway.php:43
 msgid "Enable/Disable"

@@ -128,11 +128,11 @@ msgstr "NoncePay (tiền mã hóa)"
 msgid ""
 "Accept USDT, USDC, BTC, ETH, SOL and more. Each payment is forwarded straight"
 " to your own wallet: no account, no API key, no custody. NoncePay deducts its"
-" 1.25% fee from what reaches your wallet."
+" 1% fee from what reaches your wallet."
 msgstr ""
 "Nhận USDT, USDC, BTC, ETH, SOL và nhiều loại khác. Mỗi khoản thanh toán được "
 "chuyển thẳng vào ví của chính bạn: không cần tài khoản, không cần khóa API, "
-"không lưu ký. NoncePay khấu trừ phí 1,25% từ số tiền về ví của bạn."
+"không lưu ký. NoncePay khấu trừ phí 1% từ số tiền về ví của bạn."
 
 #: includes/class-noncepay-gateway.php:43
 msgid "Enable/Disable"

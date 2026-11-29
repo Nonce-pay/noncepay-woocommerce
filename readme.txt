@@ -4,7 +4,7 @@ Tags: crypto, cryptocurrency, bitcoin, usdt, payment gateway
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,7 +46,7 @@ The full list is at https://noncepay.app/accept/.
 
 = Fees =
 
-NoncePay deducts a 1.25% service fee (lower with volume) and the network cost from each payment before forwarding it to your wallet. The customer pays the quoted amount; you receive that amount minus the fee. See https://noncepay.app/docs/fees/.
+NoncePay deducts a 1% service fee (lower with volume) and the network cost from each payment before forwarding it to your wallet. The customer pays the quoted amount; you receive that amount minus the fee. See https://noncepay.app/docs/fees/.
 
 == External services ==
 
@@ -142,6 +142,9 @@ No. Payments are already in your wallet: refund the customer from your wallet, t
 
 == Changelog ==
 
+= 1.2.1 =
+* The NoncePay fee is now 1% (lower with volume): settings description, readme and translations updated.
+
 = 1.2.0 =
 * Translations: Chinese (China), Dutch, French, German, Indonesian, Italian, Japanese, Polish, Portuguese (Brazil), Spanish, Turkish and Vietnamese, with their regional variants.
 * Clearer plugin description and supported coin list.
@@ -153,6 +156,9 @@ No. Payments are already in your wallet: refund the customer from your wallet, t
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+States the new 1% NoncePay fee.
 
 = 1.2.0 =
 Adds translations in 12 languages.
