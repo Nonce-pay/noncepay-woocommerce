@@ -1,6 +1,6 @@
 <?php
 /**
- * REST routes: the signed payment callback and the customer status poll.
+ * REST routes: the signed payment callback (v2 events and v1 callbacks) and the customer status poll.
  *
  * @package NoncePay
  */
@@ -30,7 +30,7 @@ final class NoncePay_REST {
 			self::NAMESPACE_V1,
 			'/callback',
 			array(
-				'methods'             => WP_REST_Server::READABLE,
+				'methods'             => array( 'GET', 'POST' ),
 				'callback'            => array( __CLASS__, 'callback' ),
 				'permission_callback' => '__return_true',
 			)
@@ -58,12 +58,16 @@ final class NoncePay_REST {
 	}
 
 	/**
-	 * Handles a NoncePay callback. Answers *ok* to every validly signed call so it is not retried.
+	 * Handles a NoncePay notification: a v2 event (NoncePay-Signature) or, for addresses created
+	 * before 1.3.0, a v1 callback (x-ca-signature). v1 answers *ok* to every validly signed call so it is not retried.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
 	public static function callback( WP_REST_Request $request ) {
+		if ( '' !== (string) $request->get_header( 'noncepay-signature' ) ) {
+			return self::event( $request );
+		}
 		$params   = $request->get_query_params();
 		$order_id = isset( $params['order'] ) ? absint( $params['order'] ) : 0;
 		$token    = isset( $params['token'] ) && is_string( $params['token'] ) ? $params['token'] : '';
@@ -97,6 +101,50 @@ final class NoncePay_REST {
 		}
 
 		return self::text( '*ok*' );
+	}
+
+	/**
+	 * Handles a v2 event: signature over the timestamp and raw body first, then the order named by the webhook URL.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	private static function event( WP_REST_Request $request ) {
+		$body = $request->get_body();
+		if ( ! self::event_signature_is_valid( (string) $request->get_header( 'noncepay-signature' ), $body ) ) {
+			NoncePay_Logger::error( 'Event rejected: invalid or expired signature. Check the server clock if this repeats.' );
+			return self::text( 'Bad signature', 401 );
+		}
+
+		$event    = json_decode( $body, true );
+		$params   = $request->get_query_params();
+		$order_id = isset( $params['order'] ) ? absint( $params['order'] ) : 0;
+		$token    = isset( $params['token'] ) && is_string( $params['token'] ) ? $params['token'] : '';
+		NoncePay_Logger::debug( sprintf( 'Signed event %s for order %d.', is_array( $event ) && isset( $event['type'] ) && is_string( $event['type'] ) ? sanitize_text_field( $event['type'] ) : '?', $order_id ) );
+
+		if ( ! is_array( $event ) || ! $order_id || '' === $token ) {
+			return self::text( 'Unknown order', 400 );
+		}
+
+		if ( ! self::lock( $order_id ) ) {
+			return self::text( 'Busy, retry later', 503 );
+		}
+
+		try {
+			$order = NoncePay_Order::reload( $order_id );
+			if ( ! NoncePay_Order::is_ours( $order ) || ! NoncePay_Order::token_matches( $order, $token ) ) {
+				NoncePay_Logger::error( sprintf( 'Event for order %d rejected: unknown order or token mismatch.', $order_id ) );
+				return self::text( 'Unknown order', 400 );
+			}
+			$gateway = noncepay_gateway();
+			if ( ! NoncePay_Order::apply_event( $order, $event, $gateway ? $gateway->settings : array() ) ) {
+				return self::text( 'Unknown address', 400 );
+			}
+		} finally {
+			self::unlock( $order_id );
+		}
+
+		return self::text( 'ok' );
 	}
 
 	/**
@@ -177,16 +225,41 @@ final class NoncePay_REST {
 		if ( '' === $signature || false === $raw || ! function_exists( 'openssl_verify' ) ) {
 			return false;
 		}
-		$url = self::requested_url( $order );
+		return self::verify( self::requested_url( $order ), $raw );
+	}
+
+	/**
+	 * Verifies NoncePay-Signature (t=<unix>,v1=<base64>) over "<t>.<raw body>", refusing a t more than 5 minutes off.
+	 *
+	 * @param string $header Header value.
+	 * @param string $body   Raw request body.
+	 * @return bool
+	 */
+	private static function event_signature_is_valid( $header, $body ) {
+		if ( ! preg_match( '/^t=(\d{1,12}),v1=([A-Za-z0-9+\/]+={0,2})$/', trim( $header ), $parts ) || abs( time() - (int) $parts[1] ) > 300 ) {
+			return false;
+		}
+		$raw = base64_decode( $parts[2], true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- the signature is base64.
+		return false !== $raw && function_exists( 'openssl_verify' ) && self::verify( $parts[1] . '.' . $body, $raw );
+	}
+
+	/**
+	 * Verifies an RSA-SHA256 signature with the NoncePay key, fetching the key again once when it fails.
+	 *
+	 * @param string $message Signed bytes.
+	 * @param string $raw     Raw signature.
+	 * @return bool
+	 */
+	private static function verify( $message, $raw ) {
 		$key = NoncePay_API::public_key();
-		if ( '' !== $key && 1 === openssl_verify( $url, $raw, $key, OPENSSL_ALGO_SHA256 ) ) {
+		if ( '' !== $key && 1 === openssl_verify( $message, $raw, $key, OPENSSL_ALGO_SHA256 ) ) {
 			return true;
 		}
 		if ( NoncePay_API::public_key_is_pinned() ) {
 			return false;
 		}
 		$fresh = NoncePay_API::public_key( true );
-		return '' !== $fresh && $fresh !== $key && 1 === openssl_verify( $url, $raw, $fresh, OPENSSL_ALGO_SHA256 );
+		return '' !== $fresh && $fresh !== $key && 1 === openssl_verify( $message, $raw, $fresh, OPENSSL_ALGO_SHA256 );
 	}
 
 	/**

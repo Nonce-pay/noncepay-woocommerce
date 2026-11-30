@@ -1,6 +1,6 @@
 <?php
 /**
- * Creates a NoncePay order without calling the API, for callback tests:
+ * Creates a NoncePay order as 1.2.x did (a v1 address, no v2 address id) without calling the API, for callback tests:
  * tests/wp.sh eval-file wp-content/plugins/noncepay-for-woocommerce/tests/fake-order.php <amount> <minimum> <expires_in_seconds>
  *
  * @package NoncePay

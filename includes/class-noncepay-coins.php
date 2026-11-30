@@ -1,6 +1,6 @@
 <?php
 /**
- * Supported coins, read from the API's /info/ route.
+ * Supported coins, read from the API's /v2/assets route and keyed by their v1 ticker route.
  *
  * @package NoncePay
  */
@@ -15,6 +15,37 @@ final class NoncePay_Coins {
 	const TRANSIENT = 'noncepay_info';
 
 	const FALLBACK_OPTION = 'noncepay_info_cache';
+
+	/**
+	 * API network => ticker route prefix. Wallet settings and order meta keep the routes.
+	 */
+	const PREFIXES = array(
+		'ethereum'    => 'erc20',
+		'bsc'         => 'bep20',
+		'polygon'     => 'polygon',
+		'base'        => 'base',
+		'arbitrum'    => 'arbitrum',
+		'optimism'    => 'optimism',
+		'avalanche'   => 'avax-c',
+		'tron'        => 'trc20',
+		'solana'      => 'sol',
+		'bitcoin'     => 'btc',
+		'litecoin'    => 'ltc',
+		'bitcoincash' => 'bch',
+		'dogecoin'    => 'doge',
+	);
+
+	/**
+	 * Native coins whose route has no prefix: route => API network.
+	 */
+	const BARE = array(
+		'eth'  => 'ethereum',
+		'trx'  => 'tron',
+		'btc'  => 'bitcoin',
+		'ltc'  => 'litecoin',
+		'bch'  => 'bitcoincash',
+		'doge' => 'dogecoin',
+	);
 
 	const POPULAR = array(
 		'trc20/usdt',
@@ -85,6 +116,35 @@ final class NoncePay_Coins {
 	}
 
 	/**
+	 * API asset and network of a ticker route: trc20/usdt => usdt, tron.
+	 *
+	 * @param string $ticker Ticker route.
+	 * @return array{0: string, 1: string}
+	 */
+	public static function pair( $ticker ) {
+		if ( isset( self::BARE[ $ticker ] ) ) {
+			return array( $ticker, self::BARE[ $ticker ] );
+		}
+		$parts   = explode( '/', $ticker, 2 );
+		$network = array_search( $parts[0], self::PREFIXES, true );
+		return array( isset( $parts[1] ) ? $parts[1] : '', false === $network ? '' : $network );
+	}
+
+	/**
+	 * Ticker route of an API asset and network: usdt, tron => trc20/usdt.
+	 *
+	 * @param string $asset   API asset.
+	 * @param string $network API network.
+	 * @return string Empty for an unknown network.
+	 */
+	public static function route( $asset, $network ) {
+		if ( isset( self::BARE[ $asset ] ) && self::BARE[ $asset ] === $network ) {
+			return $asset;
+		}
+		return isset( self::PREFIXES[ $network ] ) ? self::PREFIXES[ $network ] . '/' . $asset : '';
+	}
+
+	/**
 	 * Human label, such as "USDT (Tron TRC-20)".
 	 *
 	 * @param array $coin Coin.
@@ -136,30 +196,25 @@ final class NoncePay_Coins {
 	}
 
 	/**
-	 * Fetches /info/ and caches the reduced catalogue.
+	 * Fetches /v2/assets and caches the reduced catalogue.
 	 *
 	 * @return array
 	 */
 	private static function fetch() {
-		$info = NoncePay_API::info();
-		if ( is_wp_error( $info ) ) {
+		$assets = NoncePay_API::assets();
+		if ( is_wp_error( $assets ) || ! isset( $assets['data'] ) || ! is_array( $assets['data'] ) ) {
 			set_transient( self::TRANSIENT, array(), 5 * MINUTE_IN_SECONDS );
 			return array();
 		}
 
 		$coins = array();
-		foreach ( $info as $network => $entry ) {
-			if ( ! is_array( $entry ) || ! is_string( $network ) || ! preg_match( '/^[a-z0-9-]+$/', $network ) ) {
+		foreach ( $assets['data'] as $entry ) {
+			if ( ! is_array( $entry ) || ! isset( $entry['asset'], $entry['network'] ) || ! is_string( $entry['asset'] ) || ! is_string( $entry['network'] ) || ! preg_match( '/^[a-z0-9.]+$/', $entry['asset'] ) ) {
 				continue;
 			}
-			if ( isset( $entry['minimum_transaction_coin'] ) ) {
-				$coins[ $network ] = self::coin( $network, $network, strtoupper( $network ), $entry );
-				continue;
-			}
-			foreach ( $entry as $token => $data ) {
-				if ( is_array( $data ) && is_string( $token ) && isset( $data['minimum_transaction_coin'] ) && preg_match( '/^[a-z0-9.]+$/', $token ) ) {
-					$coins[ $network . '/' . $token ] = self::coin( $network . '/' . $token, $network, strtoupper( $token ), $data );
-				}
+			$ticker = self::route( $entry['asset'], $entry['network'] );
+			if ( '' !== $ticker ) {
+				$coins[ $ticker ] = self::coin( $ticker, strtok( $ticker, '/' ), strtoupper( $entry['asset'] ), $entry );
 			}
 		}
 
@@ -174,13 +229,13 @@ final class NoncePay_Coins {
 	 * Builds a coin entry.
 	 *
 	 * @param string $ticker  Ticker route.
-	 * @param string $network Network key.
+	 * @param string $network Route prefix.
 	 * @param string $symbol  Display symbol.
-	 * @param array  $data    /info/ entry.
+	 * @param array  $data    /v2/assets entry.
 	 * @return array
 	 */
 	private static function coin( $ticker, $network, $symbol, $data ) {
-		$minimum = NoncePay_Decimal::parse( isset( $data['minimum_transaction_coin'] ) ? $data['minimum_transaction_coin'] : null );
+		$minimum = NoncePay_Decimal::parse( isset( $data['minimum_amount'] ) ? $data['minimum_amount'] : null );
 		return array(
 			'ticker'        => $ticker,
 			'symbol'        => sanitize_text_field( $symbol ),
@@ -190,7 +245,7 @@ final class NoncePay_Coins {
 	}
 
 	/**
-	 * Built-in list used when /info/ has never been reachable.
+	 * Built-in list used when /v2/assets has never been reachable.
 	 *
 	 * @return array
 	 */
