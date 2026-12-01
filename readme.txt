@@ -4,7 +4,7 @@ Tags: crypto, cryptocurrency, bitcoin, usdt, payment gateway
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,9 @@ No. Payments are already in your wallet: refund the customer from your wallet, t
 
 == Changelog ==
 
+= 1.2.2 =
+* Fix: payments arriving at the same moment for one order could be counted from a stale order total, so one could be credited twice and another lost. Each payment now reads the order fresh after taking its lock.
+
 = 1.2.1 =
 * The NoncePay fee is now 1% (lower with volume): settings description, readme and translations updated.
 
@@ -156,6 +159,9 @@ No. Payments are already in your wallet: refund the customer from your wallet, t
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Fixes how simultaneous payments to one order are counted. Recommended for every store.
 
 = 1.2.1 =
 States the new 1% NoncePay fee.
