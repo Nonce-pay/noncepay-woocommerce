@@ -50,6 +50,7 @@ final class NoncePay_Order {
 	 */
 	public static function reload( $order_id ) {
 		clean_post_cache( $order_id );
+		WC_Cache_Helper::invalidate_cache_group( 'object_' . $order_id );
 		if ( class_exists( \Automattic\WooCommerce\Caches\OrderCache::class ) ) {
 			wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
 		}
