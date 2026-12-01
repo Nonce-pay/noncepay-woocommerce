@@ -39,6 +39,14 @@ services:
       - ${PLUGIN_DIR:-..}:/var/www/html/wp-content/plugins/noncepay-for-woocommerce:ro
       - ./keys:/test-keys:ro
 
+  # Fake NoncePay API v2 (tests/fake-api.php). tests/setup.sh points the plugin at it with the noncepay_api_base_url filter.
+  fakeapi:
+    image: php:8.2-cli
+    command: ["php", "-S", "0.0.0.0:8099", "/plugin/tests/fake-api.php"]
+    volumes:
+      - ..:/plugin:ro
+      - ./keys:/test-keys:ro
+
   cli:
     image: wordpress:cli
     user: "33:33"

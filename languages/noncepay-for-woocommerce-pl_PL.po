@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: NoncePay – Crypto Payment Gateway for WooCommerce 1.2.0\n"
+"Project-Id-Version: NoncePay – Crypto Payment Gateway for WooCommerce 1.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/noncepay-for-woocommerce\n"
 "POT-Creation-Date: 2026-11-08T15:12:56+00:00\n"
 "PO-Revision-Date: 2026-11-09 00:00+0000\n"
@@ -658,3 +658,9 @@ msgstr "Kurs gwarantowany jeszcze przez %s"
 #: assets/js/payment.js:128
 msgid "Copied"
 msgstr "Skopiowano"
+
+#. translators: 1: amount, 2: coin label, 3: minimum payment
+#: includes/class-noncepay-order.php
+#, php-format
+msgid "NoncePay: a payment of %1$s %2$s is below the minimum of %3$s and will not be forwarded to your wallet. It is not credited to the order."
+msgstr "NoncePay: płatność %1$s %2$s jest niższa niż minimum %3$s i nie zostanie przekazana do Twojego portfela. Nie została zaksięgowana na zamówieniu."

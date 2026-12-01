@@ -4,7 +4,7 @@ Tags: crypto, cryptocurrency, bitcoin, usdt, payment gateway
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,7 +41,7 @@ The full list is at https://noncepay.app/accept/.
 * Payment page with amount and address copy buttons, QR code, network warning, quote countdown and a live status (waiting, payment seen, confirmed).
 * Partial payments add up: a customer may pay in several transactions. Underpayments put the order on hold, overpayments are noted on the order.
 * Configurable underpayment tolerance, quote validity and paid status (processing or completed).
-* Every callback is verified with NoncePay's RSA signature and processed once, even when callbacks arrive at the same time.
+* Every payment notification is verified with NoncePay's RSA signature and processed once, even when notifications arrive at the same time.
 * Exact decimal math for crypto amounts, never floating point.
 
 = Fees =
@@ -54,7 +54,7 @@ This plugin relies on the NoncePay API (https://api.noncepay.app), operated by N
 
 What is sent, and when:
 
-* When a customer places an order with this payment method: the order total and your store currency (to convert the price into the chosen coin), your receiving wallet address for that coin, and a callback URL on your site that contains the order number and a random per-order secret. NoncePay uses the callback URL to notify your store of payments. The payment address and amount are then sent back to draw the QR code.
+* When a customer places an order with this payment method: the order total and your store currency (to convert the price into the chosen coin), your receiving wallet address for that coin, the order number, and a webhook URL on your site that contains the order number and a random per-order secret. NoncePay uses the webhook URL to notify your store of payments. The payment address and amount are then sent back to draw the QR code.
 * When the payment page refreshes an expired quote: the order total and store currency again.
 * When the settings page or checkout is loaded and the coin list is not cached (at most once an hour): a request for the list of supported coins. No store or customer data is sent.
 * When the first payment notification arrives, and again when a signature does not match (at most once an hour, and at most once every 15 minutes after a failed attempt): a request for NoncePay's public key, to verify notifications. No data is sent.
@@ -109,13 +109,17 @@ Orders created before the change keep their payment address, which forwards to t
 
 Yes. Each transaction is credited once, and the amounts add up.
 
+= Does my site need HTTPS? =
+
+Yes. NoncePay only sends payment notifications to a public HTTPS address: on a site served over plain HTTP, the payment address cannot be created.
+
 = My site is behind a reverse proxy or CDN and callbacks are rejected =
 
-Callbacks are signed over the exact URL NoncePay called. The plugin rebuilds it from the scheme, host and port of the callback URL saved on the order and the request path received. If your proxy changes the path, or you need another base, set it with a filter:
+Notifications are delivered as signed POST requests to `/wp-json/noncepay/v1/callback`; the signature covers the request body, so path rewrites do not matter. Orders placed before version 1.3.0 still receive the older callbacks, which are signed over the exact URL NoncePay called. The plugin rebuilds it from the scheme, host and port of the callback URL saved on the order and the request path received. If your proxy changes the path, or you need another base, set it with a filter:
 
 `add_filter( 'noncepay_callback_base_url', function () { return 'https://shop.example.com'; } );`
 
-Callbacks are delivered to `/wp-json/noncepay/v1/callback`. Make sure security plugins or firewalls do not block that REST route for anonymous requests.
+Make sure security plugins or firewalls do not block that REST route for anonymous requests.
 
 = Which databases are supported? =
 
@@ -123,7 +127,7 @@ Concurrent payment notifications for the same order are serialized with a MySQL/
 
 = Can I pin NoncePay's public key? =
 
-Yes. Define `NONCEPAY_PUBLIC_KEY_PEM` in `wp-config.php` with the PEM key from https://api.noncepay.app/pubkey/. By default the key is fetched from that URL and cached.
+Yes. Define `NONCEPAY_PUBLIC_KEY_PEM` in `wp-config.php` with the `pem` value from https://api.noncepay.app/v2/public-key. By default the key is fetched from that URL and cached.
 
 = Where are the logs? =
 
@@ -142,6 +146,11 @@ No. Payments are already in your wallet: refund the customer from your wallet, t
 
 == Changelog ==
 
+= 1.3.0 =
+* Uses NoncePay API v2: payment addresses, prices, QR codes and the coin list come from `/v2`, and payment notifications are v2 events signed over a timestamp and the body. Orders created before this version keep working: their callbacks are still accepted and verified as before.
+* A payment below the coin minimum is now noted on the order (it is never forwarded to your wallet).
+* Your site must be served over HTTPS to receive payments.
+
 = 1.2.2 =
 * Fix: payments arriving at the same moment for one order could be counted from a stale order total, so one could be credited twice and another lost. Each payment now reads the order fresh after taking its lock.
 
@@ -159,6 +168,9 @@ No. Payments are already in your wallet: refund the customer from your wallet, t
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Uses NoncePay API v2. Orders created before this version keep working. Your site must be served over HTTPS.
 
 = 1.2.2 =
 Fixes how simultaneous payments to one order are counted. Recommended for every store.
