@@ -4,7 +4,7 @@ Tags: crypto, cryptocurrency, bitcoin, usdt, payment gateway
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -145,6 +145,9 @@ No. Payments are already in your wallet: refund the customer from your wallet, t
 4. Order notes after a confirmed payment.
 
 == Changelog ==
+
+= 1.3.1 =
+* The plugin homepage link now points to noncepay.app.
 
 = 1.3.0 =
 * Uses NoncePay API v2: payment addresses, prices, QR codes and the coin list come from `/v2`, and payment notifications are v2 events signed over a timestamp and the body. Orders created before this version keep working: their callbacks are still accepted and verified as before.

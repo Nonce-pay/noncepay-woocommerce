@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       NoncePay – Crypto Payment Gateway for WooCommerce
- * Plugin URI:        https://github.com/Nonce-pay/noncepay-woocommerce
+ * Plugin URI:        https://noncepay.app/
  * Description:       Accept crypto payments (USDT, USDC, BTC, ETH, SOL and more) sent straight to your own wallets. Non-custodial, no account, no API key.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NONCEPAY_VERSION', '1.3.0' );
+define( 'NONCEPAY_VERSION', '1.3.1' );
 define( 'NONCEPAY_FILE', __FILE__ );
 define( 'NONCEPAY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NONCEPAY_URL', plugin_dir_url( __FILE__ ) );
